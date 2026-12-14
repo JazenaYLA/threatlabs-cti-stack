@@ -1,6 +1,6 @@
 # Email Configuration Guide
 
-> **Last updated**: 2026-03-01  
+> **Last updated**: 2026-03-01
 > **Scope**: PMG (<SERVICE_IP>), Stalwart (<SERVICE_IP>), Cloudflare Email Routing, Gmail
 
 ---
@@ -156,14 +156,14 @@ smtp_tls_CAfile = /etc/ssl/certs/ca-certificates.crt
 ### Relay Domains
 
 ```bash
-pmgsh create /config/domains -domain threatresearcher.net -comment 'CTI service domain'
+pmgsh create /config/domains -domain example.com -comment 'CTI service domain'
 pmgsh create /config/domains -domain threatresearcher.com -comment 'Brand domain'
 ```
 
 ### Transport Rules (Deliver to Stalwart)
 
 ```bash
-pmgsh create /config/transport -domain threatresearcher.net -host <STALWART_IP> -port 25 -use_mx 0 -comment 'Deliver to Stalwart'
+pmgsh create /config/transport -domain example.com -host <STALWART_IP> -port 25 -use_mx 0 -comment 'Deliver to Stalwart'
 pmgsh create /config/transport -domain threatresearcher.com -host <STALWART_IP> -port 25 -use_mx 0 -comment 'Deliver to Stalwart'
 ```
 
@@ -177,11 +177,11 @@ set syslog
 set no bouncemail
 
 poll imap.gmail.com with proto IMAP
-  localdomains threatresearcher.net threatresearcher.com
+  localdomains example.com threatresearcher.com
   envelope "To"
   user "<SERVICE_EMAIL>" there with password "<PMG-fetchmail app password>" is * here
   options ssl sslcertck folder "INBOX" fetchall nokeep smtphost 127.0.0.1
-  smtpaddress threatresearcher.net
+  smtpaddress example.com
 ```
 
 **Key settings to resolve Cloudflare routing (Multidrop):**
@@ -189,7 +189,7 @@ poll imap.gmail.com with proto IMAP
 - **`envelope "To"`**: Forces Fetchmail to extract the real service recipient from the `To:` header instead of defaulting to the Gmail inbox owner.
 - **`localdomains`**: Specifies which domains Fetchmail should consider as local, ensuring it correctly validates the extracted envelope recipient.
 - **`is * here`**: Maps the extracted envelope recipient to the same local username.
-- **`smtpaddress threatresearcher.net`**: Appends this domain if the extracted address lacks one, preventing Postfix `501 5.1.3 Bad recipient address syntax` rejections.
+- **`smtpaddress example.com`**: Appends this domain if the extracted address lacks one, preventing Postfix `501 5.1.3 Bad recipient address syntax` rejections.
 - **`smtphost 127.0.0.1`**: Injects mail directly into the PMG SMTP filter port (which listens on 25), allowing transport rules to take effect and route to Stalwart.
 - Polls every **15 minutes (900 seconds)** to avoid Gmail rate limits.
 - Fetches **all** messages, does **not keep** them on Gmail after fetch.
@@ -223,7 +223,7 @@ pmgconfig sync --restart 1
 
 | Domain | Type | ID |
 |--------|------|----|
-| `threatresearcher.net` | CTI service domain | 1 |
+| `example.com` | CTI service domain | 1 |
 | `threatresearcher.com` | Brand domain | 2 |
 
 ### Service Accounts Created
